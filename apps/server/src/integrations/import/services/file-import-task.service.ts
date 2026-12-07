@@ -192,6 +192,7 @@ export class FileImportTaskService {
         parentPageId: null,
         fileExtension: ext,
         filePath: relPath,
+        sourcePath: relPath,
         icon: pageMetadata?.icon ?? null,
       });
     }
@@ -405,7 +406,7 @@ export class FileImportTaskService {
       { id: string; title: string; slugId: string }
     >();
     pagesMap.forEach((page) => {
-      filePathToPageMetaMap.set(page.filePath, {
+      filePathToPageMetaMap.set(page.sourcePath ?? page.filePath, {
         id: page.id,
         title: page.name,
         slugId: page.slugId,
@@ -475,7 +476,7 @@ export class FileImportTaskService {
           const levelPages = pagesByLevel.get(level)!;
 
           for (const [filePath, page] of levelPages) {
-            const absPath = path.join(extractDir, filePath);
+            const absPath = path.join(extractDir, page.sourcePath ?? filePath);
             let content = '';
 
             // Check if file exists (placeholder pages won't have physical files)
