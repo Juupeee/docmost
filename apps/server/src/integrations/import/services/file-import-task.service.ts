@@ -192,6 +192,7 @@ export class FileImportTaskService {
         parentPageId: null,
         fileExtension: ext,
         filePath: relPath,
+        sourcePath: relPath,
         icon: pageMetadata?.icon ?? null,
       });
     }
@@ -405,11 +406,15 @@ export class FileImportTaskService {
       { id: string; title: string; slugId: string }
     >();
     pagesMap.forEach((page) => {
-      filePathToPageMetaMap.set(page.filePath, {
+      const meta = {
         id: page.id,
         title: page.name,
         slugId: page.slugId,
-      });
+      };
+      filePathToPageMetaMap.set(page.filePath, meta);
+      if (page.sourcePath && page.sourcePath !== page.filePath) {
+        filePathToPageMetaMap.set(page.sourcePath, meta);
+      }
     });
 
     // Group pages by level (topological sort for parent-child relationships)
@@ -475,7 +480,8 @@ export class FileImportTaskService {
           const levelPages = pagesByLevel.get(level)!;
 
           for (const [filePath, page] of levelPages) {
-            const absPath = path.join(extractDir, filePath);
+            const sourcePath = page.sourcePath ?? filePath;
+            const absPath = path.join(extractDir, sourcePath);
             let content = '';
 
             // Check if file exists (placeholder pages won't have physical files)
@@ -498,7 +504,7 @@ export class FileImportTaskService {
             const htmlContent =
               await this.importAttachmentService.processAttachments({
                 html: content,
-                pageRelativePath: page.filePath,
+                pageRelativePath: page.sourcePath ?? page.filePath,
                 extractDir,
                 pageId: page.id,
                 fileTask,
@@ -507,7 +513,7 @@ export class FileImportTaskService {
 
             const { html, backlinks, pageIcon } = await formatImportHtml({
               html: htmlContent,
-              currentFilePath: page.filePath,
+              currentFilePath: page.sourcePath ?? page.filePath,
               filePathToPageMetaMap: filePathToPageMetaMap,
               creatorId: fileTask.creatorId,
               sourcePageId: page.id,

@@ -15,5 +15,7 @@ export type ImportPageNode = {
   parentPageId: string | null;
   fileExtension: string;
   filePath: string;
+  /** Path of the file inside the archive. Unlike filePath, never rewritten. */
+  sourcePath?: string;
   icon?: string | null;
 };
